@@ -1,0 +1,67 @@
+.logo-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #081b30;
+  animation: logo-exit ease-in both;
+}
+
+.logo-intro .logo-container {
+  position: relative;
+  gap: 0.32em;
+  font-size: clamp(32px, 11vw, 60px);
+  animation: logo-arrive 700ms cubic-bezier(.2,.8,.25,1) both;
+}
+
+.logo-intro .logo-icon {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.logo-intro .logo-mark-bg {
+  fill: #123760;
+}
+
+.logo-intro .logo-text {
+  font-size: 1em;
+  animation: logo-reveal 420ms 340ms ease-out both;
+}
+
+.logo-intro .logo-container::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1.4em;
+  height: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 12px var(--signal);
+  animation: logo-scan 470ms 120ms ease-in-out both;
+}
+
+@keyframes logo-arrive {
+  0% { opacity: 0; transform: translateX(35%) scale(.72); }
+  40% { opacity: 1; transform: translateX(35%) scale(1); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes logo-scan {
+  0% { top: 4%; opacity: 0; }
+  25%, 75% { opacity: 1; }
+  100% { top: 96%; opacity: 0; }
+}
+
+@keyframes logo-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes logo-exit {
+  0%, 81% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-intro { display: none; }
+}

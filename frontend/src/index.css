@@ -1,0 +1,358 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   Design tokens
+   ========================================================= */
+
+:root,
+[data-theme="light"] {
+  /* Brand (navy) */
+  --brand: #0f2747;
+  --brand-ink: #0a1b33;
+  --accent: #1d4f91;
+  --accent-hover: #163f75;
+  --accent-active: #11335f;
+  --accent-soft: #eef3fa;
+  --accent-soft-2: #dbe6f4;
+  --accent-border: #c5d5ea;
+  --accent-contrast: #ffffff;
+  --accent-grad: #1d4f91;
+
+  /* Safety signal (amber) */
+  --signal: #f2a900;
+  --signal-soft: #fff6dc;
+  --signal-ink: #7a5200;
+
+  /* Surfaces & text */
+  --page-bg: #f4f6f9;
+  --page-bg-alt: #ffffff;
+  --card-bg: #ffffff;
+  --text-primary: #0f1b2d;
+  --text-secondary: #4a5a70;
+  --text-muted: #5e6f84;
+  --border: #dfe4eb;
+  --border-hover: #c3ccd8;
+  --surface: #ffffff;
+  --surface-hover: #f0f3f7;
+  --input-bg: #ffffff;
+  --input-border: #cfd7e2;
+  --focus-ring: rgba(29, 79, 145, 0.2);
+
+  /* Status */
+  --danger: #c62828;
+  --danger-soft: #fdf1f1;
+  --danger-border: #f3c7c7;
+  --success: #1e7d45;
+  --success-soft: #eef8f2;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 27, 45, 0.06);
+  --shadow-sm: 0 1px 3px rgba(15, 27, 45, 0.08);
+  --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08);
+  --shadow-lg: 0 12px 32px -8px rgba(15, 27, 45, 0.16);
+  --shadow-accent: 0 1px 2px rgba(15, 27, 45, 0.12);
+  --shadow: rgba(15, 27, 45, 0.08);
+
+  /* Radii */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 0.12s var(--ease);
+  --t: 0.18s var(--ease);
+}
+
+[data-theme="dark"] {
+  --brand: #0a1626;
+  --brand-ink: #060e19;
+  --accent: #5b8fd6;
+  --accent-hover: #7aa6e2;
+  --accent-active: #4a7cc2;
+  --accent-soft: rgba(91, 143, 214, 0.12);
+  --accent-soft-2: rgba(91, 143, 214, 0.2);
+  --accent-border: rgba(91, 143, 214, 0.35);
+  --accent-contrast: #0a1626;
+  --accent-grad: #5b8fd6;
+
+  --signal: #f5b82e;
+  --signal-soft: rgba(245, 184, 46, 0.12);
+  --signal-ink: #f5b82e;
+
+  --page-bg: #0b1422;
+  --page-bg-alt: #0e1929;
+  --card-bg: #121f32;
+  --text-primary: #e8edf4;
+  --text-secondary: #9aabc2;
+  --text-muted: #94a7bf;
+  --border: #22324a;
+  --border-hover: #31445f;
+  --surface: #172639;
+  --surface-hover: #1c2d44;
+  --input-bg: #0f1a2b;
+  --input-border: #2a3b55;
+  --focus-ring: rgba(122, 166, 226, 0.25);
+
+  --danger: #ef6b6b;
+  --danger-soft: rgba(239, 107, 107, 0.12);
+  --danger-border: rgba(239, 107, 107, 0.32);
+  --success: #4cc27d;
+  --success-soft: rgba(76, 194, 125, 0.12);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--page-bg);
+  min-height: 100vh;
+  color: var(--text-primary);
+  transition: background-color var(--t), color var(--t);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--accent-soft-2);
+  color: var(--text-primary);
+}
+
+/* Themed scrollbar */
+* {
+  scrollbar-color: var(--border-hover) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: var(--r-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* =========================================================
+   Mobile baseline
+   ========================================================= */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 640px) {
+  /* iOS zooms into inputs with text smaller than 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+}
+
+/* =========================================================
+   App top bar (registration / profile)
+   ========================================================= */
+.auth-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.auth-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-topbar-hint {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 40vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* One primary action per task; use the outline or text treatment for alternatives. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--text-primary);
+  color: var(--card-bg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.action:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.action--outline {
+  background: var(--card-bg);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.action--outline:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.action--link {
+  background: transparent;
+  padding-inline: 2px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-border);
+}
+
+.action--link:hover:not(:disabled) {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+  background: transparent;
+}
+
+.action--small {
+  min-height: 38px;
+  padding-block: 7px;
+  font-size: 14px;
+}
+
+.action--small:not(.action--link) {
+  padding-inline: 13px;
+}
+
+.action--alert {
+  background: #bf2828;
+  color: white;
+}
+
+.action--alert:hover:not(:disabled) {
+  background: #a02020;
+  color: white;
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+:is(button, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .action--small {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-topbar-hint {
+    display: none;
+  }
+
+  .auth-topbar-inner {
+    padding: 10px 16px;
+    gap: 8px;
+  }
+
+  .auth-topbar-actions {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 375px) {
+  header .logo-container {
+    --logo-size: 28px !important;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .login-card, .forgot-password-card, .reg-card, .profile-card,
+  .profile-qr-card, .profile-contacts-card, .emergency-popup-overlay, .emergency-popup {
+    animation: none;
+  }
+}

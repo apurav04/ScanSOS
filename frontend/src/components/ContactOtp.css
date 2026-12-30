@@ -1,0 +1,70 @@
+.otp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.otp-block > .action {
+  align-self: flex-start;
+}
+
+.otp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-group .otp-input {
+  width: min(100%, 122px);
+  min-height: 38px;
+  padding: 7px 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  letter-spacing: 0.25em;
+}
+
+.form-group .otp-input::placeholder {
+  letter-spacing: normal;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+@media (max-width: 640px) {
+  .form-group .otp-input {
+    flex: 1 1 108px;
+    min-width: 104px;
+    min-height: 44px;
+  }
+}
+
+.otp-message {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.otp-message strong {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text-primary);
+}
+
+.otp-error {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.otp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.otp-status svg {
+  width: 16px;
+  height: 16px;
+}
+
+.otp-status--verified {
+  color: var(--success);
+}

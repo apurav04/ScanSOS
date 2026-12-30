@@ -1,0 +1,582 @@
+/* ---- Page & layout ---- */
+.public-profile-page {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  position: relative;
+}
+
+/* ---- Loading state ---- */
+.public-profile-loading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 1.25rem;
+  padding: 2rem;
+}
+
+.public-profile-loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: public-profile-spin 0.9s linear infinite;
+}
+
+@keyframes public-profile-spin {
+  to { transform: rotate(360deg); }
+}
+
+.public-profile-loading-text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ---- Error state ---- */
+.public-profile-error-state {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+  gap: 1rem;
+}
+
+.public-profile-error-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 1.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.public-profile-error-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.public-profile-error-text {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  max-width: 320px;
+  margin: 0;
+}
+
+/* ---- Header ---- */
+.public-profile-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.25rem;
+}
+
+.public-profile-header-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* ---- Main column ---- */
+.public-profile-main {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+/* ---- Emergency ID card ---- */
+.public-profile-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.pp-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.5rem 3.6rem;
+  background: var(--brand);
+  color: #fff;
+}
+
+.pp-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--signal);
+}
+
+.pp-band-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---- Hero (photo + name) ---- */
+.public-profile-hero {
+  text-align: center;
+  margin: -3.1rem 0 1.5rem;
+  padding: 0 1.5rem;
+  position: relative;
+}
+
+.pp-photo-ring {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  padding: 4px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-md);
+}
+
+.public-profile-photo-wrap,
+.public-profile-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.public-profile-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-profile-photo-placeholder {
+  background: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.public-profile-photo-initials {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.public-profile-name {
+  overflow-wrap: anywhere;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.4rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.public-profile-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ---- Notify message (success/error) ---- */
+.public-profile-notify-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 1.5rem 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.public-profile-notify-msg.success {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+}
+
+.public-profile-notify-msg.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.public-profile-notify-msg svg {
+  flex-shrink: 0;
+}
+
+.pp-notify-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+/* ---- Vitals ---- */
+.pp-vitals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pp-vital,
+.pp-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.pp-vital--blood {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.pp-vital-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pp-vital--blood .pp-vital-label {
+  color: var(--danger);
+}
+
+.pp-vital-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--danger);
+  letter-spacing: -0.02em;
+}
+
+.pp-vital-value--text {
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  line-height: 1.3;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.pp-notes {
+  margin: 0 1.5rem 1.5rem;
+  border-left: 4px solid var(--signal);
+}
+
+.pp-notes-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pp-notes--empty {
+  border-left-color: var(--border);
+}
+
+.pp-notes--empty .pp-notes-text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- Bystander guide ---- */
+.pp-guide {
+  margin: 0 1.5rem 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.pp-guide strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.pp-guide a,
+.emergency-popup-text a {
+  color: var(--danger);
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
+/* ---- Actions ---- */
+.public-profile-actions {
+  padding: 1.1rem 1.5rem 1.4rem;
+  border-top: 1px solid var(--border);
+  background: var(--card-bg);
+}
+
+.pp-action-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.pp-action-row .action,
+.emergency-popup-actions .action {
+  min-height: 54px;
+  font-size: 1rem;
+}
+
+.public-profile-notify-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.public-profile-notify-btn-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: public-profile-spin 0.7s linear infinite;
+}
+
+.pp-action-row .pp-call-btn {
+  flex-shrink: 0;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.public-profile-actions-hint {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  margin: 0.75rem 0 0;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ---- Emergency popup ---- */
+.emergency-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1.5rem;
+  animation: public-profile-fadeIn 0.2s ease-out;
+}
+
+[data-theme="dark"] .emergency-popup-overlay {
+  background: rgba(15, 23, 42, 0.88);
+}
+
+@keyframes public-profile-fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.emergency-popup {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 2rem;
+  max-width: 400px;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  width: 100%;
+  animation: public-profile-popIn 0.25s ease-out;
+}
+
+@keyframes public-profile-popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.emergency-popup-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.3;
+}
+
+.emergency-popup-text {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+}
+
+.emergency-popup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ---- Mobile: this page is opened from a phone scan ---- */
+@media (max-width: 640px) {
+  .public-profile-header {
+    padding: 0.625rem 1rem;
+  }
+
+  .public-profile-main {
+    padding: 0.875rem 0.75rem 1.5rem;
+  }
+
+  /* The ID card fills the first screen; the promo sits below the fold */
+  .public-profile-card {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 65px - 0.875rem);
+    min-height: calc(100dvh - 65px - 0.875rem);
+    overflow: visible;
+  }
+
+  .pp-band {
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding: 0.75rem 1.1rem 3.3rem;
+  }
+
+  .public-profile-hero {
+    margin-top: -2.9rem;
+    margin-bottom: 1.15rem;
+    padding: 0 1.1rem;
+  }
+
+  .pp-photo-ring {
+    width: 100px;
+    height: 100px;
+  }
+
+  .public-profile-name {
+    font-size: 1.5rem;
+  }
+
+  .public-profile-notify-msg {
+    margin: 0 1.1rem 1rem;
+  }
+
+  .pp-vitals {
+    padding: 0 1.1rem;
+    gap: 0.6rem;
+  }
+
+  .pp-vital,
+  .pp-notes {
+    padding: 0.8rem 0.9rem;
+  }
+
+  .pp-vital-value {
+    font-size: 1.75rem;
+  }
+
+  .pp-vital-value--text {
+    font-size: 1.05rem;
+  }
+
+  .pp-notes {
+    margin: 0 1.1rem 1.15rem;
+  }
+
+  .pp-guide {
+    margin: 0 1.1rem 1.15rem;
+  }
+
+  /* Pin the alert button within thumb reach while the card is on screen */
+  .public-profile-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    padding: 0.8rem 1.1rem calc(0.8rem + env(safe-area-inset-bottom));
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+    box-shadow: 0 -10px 22px -14px rgba(15, 27, 45, 0.3);
+  }
+
+  .pp-action-row .action {
+    padding-inline: 0.5rem;
+  }
+
+  .pp-call-btn {
+    min-width: 78px;
+  }
+
+  .public-profile-actions-hint {
+    margin-top: 0.55rem;
+  }
+
+  .emergency-popup-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .emergency-popup {
+    max-width: none;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    animation-name: public-profile-sheetIn;
+  }
+}
+
+@keyframes public-profile-sheetIn {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (max-width: 360px) {
+
+  .pp-vitals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

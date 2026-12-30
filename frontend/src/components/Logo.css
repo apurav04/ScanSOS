@@ -1,0 +1,52 @@
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.logo-icon {
+  width: var(--logo-size, 36px);
+  height: var(--logo-size, 36px);
+  flex-shrink: 0;
+}
+
+.logo-mark-bg {
+  fill: var(--brand);
+}
+
+.logo-mark-fg {
+  stroke: #ffffff;
+}
+
+.logo-mark-dot {
+  fill: #ffffff;
+}
+
+.logo-mark-signal {
+  stroke: var(--signal);
+}
+
+[data-theme="dark"] .logo-mark-bg {
+  fill: #1d3a63;
+}
+
+.logo-text {
+  font-size: calc(var(--logo-size, 36px) * 0.58);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.logo-container.logo--light .logo-text {
+  color: #ffffff;
+}
+
+.logo-text-accent {
+  color: #d99600;
+}
+
+[data-theme="dark"] .logo-text-accent,
+.logo-container.logo--light .logo-text-accent {
+  color: var(--signal);
+}

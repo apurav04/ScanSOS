@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <!--
+      Sends ScanSOS logs to Loki, where Grafana can search them. Off unless the "loki" profile is on.
+      Only goes to Loki on this computer.
+    -->
+    <springProfile name="loki">
+        <springProperty scope="context" name="LOKI_PORT" source="app.loki.port" defaultValue="3100"/>
+
+        <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+            <batchTimeoutMs>5000</batchTimeoutMs>
+            <http>
+                <url>http://localhost:${LOKI_PORT}/loki/api/v1/push</url>
+            </http>
+            <format>
+                <label>
+                    <pattern>app=scansos,level=%level</pattern>
+                </label>
+                <message>
+                    <!-- %nopex leaves out stack traces: database errors can contain email addresses -->
+                    <pattern>%logger{0} | %msg%nopex</pattern>
+                </message>
+            </format>
+        </appender>
+
+        <!-- Only our own messages, because library logs can contain personal details -->
+        <logger name="com.emergencyqr">
+            <appender-ref ref="LOKI"/>
+        </logger>
+    </springProfile>
+</configuration>

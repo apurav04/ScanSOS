@@ -1,0 +1,102 @@
+.vehicle-illustration {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: 'IBM Plex Sans', sans-serif;
+
+  --ill-bg: #e9eef5;
+  --ill-skyline: #dbe3ee;
+  --ill-road: #2b3442;
+  --ill-curb: #9aa7b8;
+  --ill-lane: #f2a900;
+  --ill-body: #0f2747;
+  --ill-glass: #b9cbe2;
+  --ill-trim: #2a4670;
+  --ill-tire: #1a202a;
+  --ill-hub: #c3ccd8;
+  --ill-card: #ffffff;
+  --ill-card-title: #0f1b2d;
+  --ill-card-text: #4a5a70;
+  --ill-link: #1d4f91;
+}
+
+[data-theme="dark"] .vehicle-illustration {
+  --ill-bg: #101c2d;
+  --ill-skyline: #172739;
+  --ill-road: #070d16;
+  --ill-curb: #31445f;
+  --ill-body: #2d5a96;
+  --ill-glass: #5c7799;
+  --ill-trim: #4a76b0;
+  --ill-tire: #05090f;
+  --ill-hub: #4a5a70;
+  --ill-card: #172639;
+  --ill-card-title: #e8edf4;
+  --ill-card-text: #9aabc2;
+  --ill-link: #7aa6e2;
+}
+
+.ill-bg { fill: var(--ill-bg); }
+.ill-skyline rect { fill: var(--ill-skyline); }
+.ill-road { fill: var(--ill-road); }
+.ill-curb { stroke: var(--ill-curb); stroke-width: 3; }
+.ill-lane { stroke: var(--ill-lane); stroke-width: 3; stroke-linecap: round; opacity: 0.85; }
+
+.ill-body { fill: var(--ill-body); }
+.ill-glass { fill: var(--ill-glass); }
+.ill-trim { stroke: var(--ill-trim); stroke-width: 2; fill: none; }
+.ill-seat { fill: var(--ill-tire); }
+.ill-frame { stroke: var(--ill-body); stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ill-exhaust { stroke: var(--ill-hub); stroke-width: 5; stroke-linecap: round; }
+.ill-headlight { fill: #f2a900; }
+.ill-taillight { fill: #d94040; }
+.ill-tire { fill: var(--ill-tire); }
+.ill-hub { fill: var(--ill-hub); }
+
+.ill-qr-ink { fill: #0f1b2d; }
+.ill-qr-paper { fill: #ffffff; }
+.ill-qr-frame { stroke: #f2a900; stroke-width: 1.5; }
+
+.ill-pulse {
+  fill: none;
+  stroke: #f2a900;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-pulse 2.6s ease-out infinite;
+}
+
+@keyframes ill-pulse {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.ill-link {
+  fill: none;
+  stroke: var(--ill-link);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  animation: ill-dash 1.6s linear infinite;
+}
+
+.ill-link-dot { fill: var(--ill-link); }
+
+@keyframes ill-dash {
+  to { stroke-dashoffset: -22; }
+}
+
+.ill-card-shadow { filter: drop-shadow(0 8px 18px rgba(15, 27, 45, 0.16)); }
+.ill-card { fill: var(--ill-card); }
+.ill-card-accent { fill: #1e7d45; }
+.ill-status { fill: #1e7d45; }
+.ill-card-title { fill: var(--ill-card-title); font-size: 14px; font-weight: 600; }
+.ill-card-text { fill: var(--ill-card-text); font-size: 11.5px; }
+.ill-chip { fill: var(--ill-bg); }
+.ill-chip-text { fill: var(--ill-card-text); font-size: 8.5px; font-weight: 600; letter-spacing: 0.06em; font-family: 'IBM Plex Mono', monospace; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ill-pulse,
+  .ill-link {
+    animation: none;
+  }
+}

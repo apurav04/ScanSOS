@@ -1,0 +1,5 @@
+# Replace {$DOMAIN} by setting DOMAIN in deploy/.env (e.g. scansos.duckdns.org).
+# Caddy gets and renews the HTTPS certificate automatically.
+{$DOMAIN} {
+	reverse_proxy app:8080
+}

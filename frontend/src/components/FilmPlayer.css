@@ -1,0 +1,123 @@
+.film-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.film-preview {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #102d50;
+  color: #fff;
+  border: none;
+  border-radius: var(--r-lg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.film-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.film-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  flex: 1;
+  padding: 16px 18px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.film-label svg {
+  flex-shrink: 0;
+  color: var(--signal);
+}
+
+.film-duration {
+  margin-left: auto;
+  font: 14px 'IBM Plex Mono', monospace;
+  color: #d4e2f2;
+}
+
+.film-preview:hover .film-label {
+  background: #183f69;
+}
+
+body:has(.film-player[open]) {
+  overflow: hidden;
+}
+
+.film-player {
+  --toolbar: calc(64px + env(safe-area-inset-top));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: #081726;
+  color: white;
+  width: min(960px, 96vw);
+  max-width: none;
+  max-height: 100dvh;
+}
+
+.film-player::backdrop {
+  background: rgb(3 12 23 / 85%);
+}
+
+.film-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--toolbar);
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.film-toolbar .action {
+  flex-shrink: 0;
+}
+
+.film-player video {
+  display: block;
+  margin-block: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - var(--toolbar) - env(safe-area-inset-bottom));
+  object-fit: contain;
+  background: #050e18;
+}
+
+.film-player [role="alert"] {
+  padding: 16px;
+  line-height: 1.5;
+}
+
+.film-player:has([role="alert"]) video {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .film-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 26px;
+  }
+
+  .film-label {
+    padding: 14px 12px;
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .film-toolbar {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,639 @@
+================================================================================
+SCANSOS - THE PROJECT EXPLAINED
+================================================================================
+
+This file explains what every part of ScanSOS does, in plain language.
+To run the project, read RUN.md. For a short overview, read README.md.
+
+CONTENTS
+   1. What ScanSOS does
+   2. Where the project is
+   3. The big picture
+   4. The main folder, file by file
+   5. The backend (Java), class by class
+   6. The database tables
+   7. The website (React), file by file
+   8. What happens, step by step
+   9. Settings files
+  10. Tests
+  11. How private data is protected
+  12. Known gaps and unused code
+  13. "I want to change..." - where to look
+  14. Words used in this project
+
+
+================================================================================
+1. WHAT SCANSOS DOES
+================================================================================
+
+A driver or rider creates a profile and gets a QR sticker for their car, bike or
+helmet. If they are hurt, anyone can scan the sticker with a phone camera. The
+person scanning sees basic medical details and can email the owner's emergency
+contacts, with a map link if they agree to share their location.
+
+Two kinds of people use it:
+
+  OWNER      Has an account. Signs in, edits their profile and prints the sticker.
+  SCANNER    A passer-by. Needs no app and no account.
+
+
+================================================================================
+2. WHERE THE PROJECT IS
+================================================================================
+
+At the time of writing it is in:
+
+  C:\Users\shaapu01\OneDrive - CSG Systems Inc\Desktop\Personal Projects\ScanSOS
+
+All paths below start from the ScanSOS folder, so they stay correct if it moves.
+
+Two things are NOT in this folder:
+
+  - The data (accounts, contacts, photos, alerts). It is in the Neon database. If
+    no Neon link is set, it is in a "scansos-data" folder in your Windows user
+    folder.
+  - The keys for Neon, Brevo and Razorpay. They are in your Windows user settings.
+
+
+================================================================================
+3. THE BIG PICTURE
+================================================================================
+
+The project is two programs that work together:
+
+  WEBSITE (frontend)   What people see and click. Written in React.
+                       Runs on http://localhost:3000
+
+  BACKEND              Does the real work: checks passwords, saves data and sends
+                       emails. Written in Java with Spring Boot.
+                       Runs on http://localhost:8080
+
+How they connect:
+
+  Browser --> Website (3000) --> Backend (8080) --> Database (Neon or local file)
+                                       |
+                                       +--> Brevo     (sends emails)
+                                       +--> Razorpay  (test payments)
+
+The website never touches the database. It asks the backend, using addresses that
+start with /api. For example, /api/auth/login means "sign this person in".
+
+Inside the backend, a request normally passes through these layers:
+
+  Controller   Receives the request and checks that it makes sense.
+      |
+  Service      Does the actual work and applies the rules.
+      |
+  Repository   Reads from or writes to the database.
+      |
+  Model        The shape of the data, such as a Profile.
+
+A restaurant is a good comparison. The controller is the waiter who takes the
+order, the service is the chef, the repository is the storeroom, and the model is
+the ingredient.
+
+
+================================================================================
+4. THE MAIN FOLDER, FILE BY FILE
+================================================================================
+
+  ScanSOS
+  |-- frontend\                 The website (section 7)
+  |-- src\main\java\            The backend code (section 5)
+  |-- src\main\resources\       The backend settings (section 9)
+  |-- src\test\java\            The automatic tests (section 10)
+  |-- uploads\photos\           Old profile photos (see below)
+  |-- target\                   Compiled backend. Created automatically.
+  |-- .mvn\                     Files for Maven, the Java build tool
+  |-- .tools\                   The tunnel program used for phone demos
+  |-- start-scansos.ps1         Starts everything on this computer
+  |-- start-scansos-phone.ps1   Starts everything with a temporary phone link
+  |-- prepare.ps1               Helper used by both start scripts
+  |-- pom.xml                   The backend's shopping list of libraries
+  |-- mvnw.cmd                  Runs Maven without installing it
+  |-- .gitignore                Files that Git should ignore
+  |-- README.md                 Short overview
+  |-- RUN.md                    How to run the project
+  |-- PROJECT-STRUCTURE.txt     This file
+  |-- run-*.bat, run-*.sh       Older start scripts. Use start-scansos.ps1.
+
+start-scansos.ps1
+    Checks that ports 8080 and 3000 are free, asks for any missing settings, then
+    starts the website in a second window and the backend in the first.
+
+start-scansos-phone.ps1
+    Does the same, and also opens a temporary public https link through Cloudflare.
+    Phones only share their location on https pages, and a phone can't open
+    "localhost" on your laptop. The link changes every time.
+
+prepare.ps1
+    Finds Java 17 or newer and Node.js, and installs the website's packages the
+    first time.
+
+uploads\photos
+    The first version of the app saved photos here as files. New photos go into the
+    database. An old photo is copied into the database the first time it is viewed.
+    These are people's photos, so don't share this folder.
+
+target and frontend\node_modules
+    Safe to delete. They are created again the next time you start the app.
+
+
+================================================================================
+5. THE BACKEND, CLASS BY CLASS
+================================================================================
+
+Location: src\main\java\com\emergencyqr\
+
+--------------------------------------------------------------------------------
+5.1 The starting point
+--------------------------------------------------------------------------------
+
+EmergencyQrApplication
+    Where the backend begins. It has one job: start Spring Boot, which then finds
+    and connects all the other classes.
+
+--------------------------------------------------------------------------------
+5.2 config\ - setup and security rules
+--------------------------------------------------------------------------------
+
+DatabaseConfig
+    Chooses the database. If SCANSOS_DATABASE_URL is set, it connects to that
+    PostgreSQL database (Neon). Otherwise it uses a file on this computer. If the
+    link is wrong, the error message never shows the password inside it.
+
+OwnerOnlyInterceptor
+    The security guard. It checks every request whose address contains a profile
+    ID. Not signed in: refused with 401. Signed in as someone else: refused with
+    403. New addresses with a profile ID are protected automatically.
+
+WebConfig
+    Puts the guard above in front of every /api address, and allows other websites
+    to call the API.
+
+SecurityConfig
+    Turns off Spring Security's own sign-in screens, because ScanSOS does its own
+    checks with OwnerOnlyInterceptor and SessionService.
+
+PhotoColumnMigration
+    A one-time repair that runs at startup. It converts photos saved in an older
+    database format to the current one. If there is nothing to convert, it does
+    nothing.
+
+RedisStore
+    A small wrapper around Redis (Upstash works). It only exists when
+    SPRING_DATA_REDIS_URL is set. Without it, OTPs, sign-in blocks and alert
+    limits stay in memory and reset on restart.
+
+--------------------------------------------------------------------------------
+5.3 controller\ - receives requests from the website
+--------------------------------------------------------------------------------
+
+AuthController (addresses starting /api/auth)
+    login                    Checks the email and password, and signs the owner in.
+    logout                   Signs this browser out.
+    forgot-password          Emails a code for resetting the password.
+    verify-security-answer   Checks the security answer. The website doesn't use
+                             this at the moment.
+    reset-password           Saves a new password, after a correct email code or
+                             security answer, and signs out all other browsers.
+
+ProfileController (addresses starting /api/profiles)
+    The largest controller. It handles everything about a profile:
+      - Creating one, after checking that every email and phone was verified
+      - Viewing and editing the details
+      - Changing the photo (JPG, PNG, GIF or WebP only)
+      - Viewing and replacing emergency contacts
+      - Listing recent alerts, without the scanner's device or internet address
+      - Making a new QR code
+      - Deleting the account, after asking for the password again
+      - Giving scanners the public page and photo
+
+EmergencyController (addresses starting /api/emergency)
+    Called when a scanner taps "Notify contacts". Finds the profile from the code in
+    the QR, checks that the location is valid and passes the alert to
+    EmergencyService.
+
+OtpController (addresses starting /api/otp)
+    send     Sends a one-time code to an email or phone.
+    verify   Checks the code that was typed in.
+    It also checks that emails and phone numbers look valid.
+
+PaymentController (addresses starting /api/payments)
+    status         Has this owner unlocked their sticker?
+    create-order   Starts a Rs 99 test payment.
+    verify         Confirms the payment is genuine, then unlocks the sticker.
+    Without Razorpay keys, the sticker is unlocked for free.
+
+QRController (addresses starting /api/qr)
+    Creates the QR picture. Only works once the sticker is unlocked.
+
+PublicProfileController (addresses starting /p)
+    Forwards short links such as /p/abc123 to the right page on the website.
+
+--------------------------------------------------------------------------------
+5.4 service\ - the real work
+--------------------------------------------------------------------------------
+
+ProfileService
+    Saves, finds, changes and deletes profiles, contacts and photos. It gives each
+    new profile its random public code. Deleting an account removes the profile,
+    contacts, photo, alerts and sign-ins together: either all of them go or none do.
+
+EmergencyService
+    The heart of the project. When an alert arrives, it:
+      1. Checks the limit: 3 alerts in 15 minutes, per device and per profile.
+      2. Saves the alert.
+      3. Emails each emergency contact.
+      4. Writes the result to the log, without any personal details.
+    It also builds the Google Maps link and lists the 10 latest alerts.
+
+EmailService
+    Sends emails through Brevo. If the Brevo settings are missing, it sends nothing
+    and the app carries on.
+
+EmailTemplates
+    The wording and design of the emails: the emergency alert, and the codes for
+    sign-up, contacts and password reset. Each has a designed version and a
+    plain-text version.
+
+OtpService
+    Creates and checks the 4-digit codes. A code lasts 10 minutes and allows 5 wrong
+    tries. After a correct code, the email or phone counts as verified for 30
+    minutes. Phone codes are always 0000, because SMS isn't connected. Codes live in
+    Redis when it is configured, otherwise in memory.
+
+SessionService
+    Keeps owners signed in for 7 days. The browser holds a random secret in a cookie
+    that scripts on the page can't read. The database stores only a scrambled copy.
+
+LoginAttemptService
+    Stops people guessing passwords. After 5 wrong tries, that email address is
+    blocked for 15 minutes. Blocks live in Redis when it is configured, otherwise
+    in memory.
+
+RazorpayService
+    Talks to Razorpay. It creates the payment order, then checks Razorpay's digital
+    signature, so nobody can fake a successful payment.
+
+--------------------------------------------------------------------------------
+5.5 repository\ - reads and writes the database
+--------------------------------------------------------------------------------
+
+These are very short, because Spring writes the database queries by itself from the
+method names. For example, findByEmail finds a profile by its email address.
+
+ProfileRepository            Profiles, by email or public code
+EmergencyContactRepository   Emergency contacts, in the order they were added
+ProfilePhotoRepository       Profile photos
+EmergencyEventRepository     Alerts, newest first
+LoginSessionRepository       Signed-in browsers, including clearing expired ones
+
+--------------------------------------------------------------------------------
+5.6 model\ - the shape of the data
+--------------------------------------------------------------------------------
+
+Profile
+    One owner: name, date of birth, city, blood group, medical notes, email,
+    scrambled password, security question, public code and payment details.
+
+EmergencyContact
+    One phone number OR one email address. A contact person is therefore two rows,
+    matched by their order: the first phone goes with the first email.
+
+ProfilePhoto
+    The photo itself and its type, such as JPG.
+
+EmergencyEvent
+    One alert: when it was sent, the location if shared, and the device that sent
+    it.
+
+LoginSession
+    One signed-in browser and when its sign-in expires.
+
+ConsentLog and QRScanLog
+    Ideas for later: records of consent and of every scan. Not used yet.
+
+--------------------------------------------------------------------------------
+5.7 dto\ - the shape of requests and replies
+--------------------------------------------------------------------------------
+
+DTO means "data transfer object". It is a form with only the fields that travel
+between the website and backend, so private fields aren't sent by accident.
+
+LoginRequest                  Email and password
+ForgotPasswordRequest         Email
+VerifySecurityAnswerRequest   Email and security answer
+ResetPasswordRequest          Email, new password and security answer
+OtpRequest                    Email or phone, the code and what it is for
+UpdateProfileRequest          The details an owner can edit
+UpdateContactsRequest         The new list of contacts
+EmergencyTriggerRequest       Consent, location and device, from the scanner
+ProfileResponse               Reply after creating a profile
+PublicProfileResponse         Profile details for the owner and for scanners.
+                              Scanners don't get the private profile ID.
+CreateProfileRequest          Not used. Sign-up reads the form fields directly.
+
+--------------------------------------------------------------------------------
+5.8 util\ - small helpers
+--------------------------------------------------------------------------------
+
+PasswordUtil          Scrambles passwords and security answers with BCrypt before
+                      saving, and checks them later. Older SHA-256 hashes still
+                      work and are replaced with BCrypt the next time they are used.
+PublicCodeGenerator   Makes the random 12-character code in each QR. It leaves out
+                      letters and numbers that look alike, such as 0 and o.
+QRCodeGenerator       Turns a link into a QR picture. It uses the strongest error
+                      correction, so a scratched sticker can often still be scanned.
+
+
+================================================================================
+6. THE DATABASE TABLES
+================================================================================
+
+The tables are created automatically from the model classes.
+
+  Table                Class              What one row means
+  -------------------  -----------------  ----------------------------------
+  profiles             Profile            One owner
+  emergency_contacts   EmergencyContact   One phone number or one email
+  profile_photos       ProfilePhoto       One photo
+  emergency_events     EmergencyEvent     One alert
+  login_sessions       LoginSession       One signed-in browser
+
+Every other table has a profile_id column, which says whose data it is.
+
+
+================================================================================
+7. THE WEBSITE, FILE BY FILE
+================================================================================
+
+Location: frontend\
+
+  frontend
+  |-- index.html          The empty page that React fills in
+  |-- package.json        The website's shopping list of libraries
+  |-- package-lock.json   The exact library versions. Created automatically.
+  |-- vite.config.js      Runs the site on port 3000 and passes /api to the backend
+  |-- README.md           Short notes about the website
+  |-- .gitignore          Files that Git should ignore
+  |-- public\films\       The two demo films and their preview pictures
+  |-- src\                The website code
+
+A .jsx file is a piece of the page. The .css file with the same name is its styling.
+
+--------------------------------------------------------------------------------
+7.1 Starting files (src\)
+--------------------------------------------------------------------------------
+
+main.jsx    Starts React.
+App.jsx     The list of pages and their addresses.
+index.css   Colours, buttons and styles shared by every page.
+App.css     A few styles for the whole app.
+
+--------------------------------------------------------------------------------
+7.2 Pages (src\components\)
+--------------------------------------------------------------------------------
+
+  Address            File                    What it is
+  -----------------  ----------------------  -------------------------------
+  /                  LandingPage.jsx         Home page
+  /register          RegistrationForm.jsx    Create a profile
+  /login             LoginPage.jsx           Sign in
+  /forgot-password   ForgotPassword.jsx      Reset a password by email code
+  /payment           PaymentPage.jsx         Test payment for the sticker
+  /profile           ProfilePage.jsx         The owner's private page
+  /p/CODE            PublicProfilePage.jsx   What a scanner sees
+
+In the browser, these addresses come after a # sign, such as
+http://localhost:3000/#/login
+
+RegistrationForm.jsx
+    A form in four parts: personal details, medical details, account, and emergency
+    contacts. The button only works once everything is filled in and verified.
+
+ProfilePage.jsx
+    Everything the owner can do: edit details, photo and contacts, see alerts, print
+    or download the sticker, get a new QR and delete the account.
+
+PublicProfilePage.jsx
+    The page behind the QR. It asks "Does this person need help?", then whether to
+    share a location. It also has a button to call 112.
+
+--------------------------------------------------------------------------------
+7.3 Parts used inside the pages (src\components\)
+--------------------------------------------------------------------------------
+
+Profile page:
+  EditContacts.jsx          Edit form for emergency contacts. Only new phone numbers
+                            and emails need a code.
+  RecentAlerts.jsx          List of the 10 latest alerts.
+  DeleteAccount.jsx         Delete button, the no-refund notice and password check.
+  ConfirmDialog.jsx         "Are you sure?" pop-up, used for a new QR and deletion.
+
+Shared:
+  ContactOtp.jsx            "Send code" and "Verify" boxes under an email or phone.
+  PhotoCropModal.jsx        Pop-up for zooming and cropping a photo.
+  ProfileHeader.jsx         Top bar with the slideshow of Indian road scenes.
+  Logo.jsx                  The ScanSOS logo.
+  ThemeToggle.jsx           Light and dark mode button.
+  icons.jsx                 Small icons, such as the car, helmet and bell.
+  TagInvite.jsx             "Print a QR sticker" banner that invites people to join.
+
+Artwork and animation:
+  IntroSplash.jsx           Short logo intro on the first visit. It never appears
+                            for someone who scanned a QR.
+  FilmPlayer.jsx            Plays the two demo films on the home page.
+  VehicleIllustration.jsx   Drawing at the top of the home page.
+  ScanAnimation.jsx         Moving background on the payment page.
+
+--------------------------------------------------------------------------------
+7.4 Other folders in src\
+--------------------------------------------------------------------------------
+
+utils\session.js           Checks whether the owner has been signed out, and clears
+                           their name from the browser.
+utils\sticker.js           Draws the printable sticker, downloads it, and prints four
+                           on one A4 page.
+utils\faceCheck.js         Checks that a photo contains a face. Not used yet.
+context\ThemeContext.jsx   Remembers the choice of light or dark mode.
+assets\roadScenes.js       The list of slideshow pictures.
+assets\*.webp              Road scenes: Agra, Jaipur, Mumbai, Kerala and Ladakh, each
+                           for day and night.
+assets\mountain-drive.svg  Picture on the sign-in page.
+
+
+================================================================================
+8. WHAT HAPPENS, STEP BY STEP
+================================================================================
+
+--------------------------------------------------------------------------------
+8.1 Someone scans the QR (the most important journey)
+--------------------------------------------------------------------------------
+
+  1. The phone camera reads the link in the QR, which ends in a random code.
+  2. PublicProfilePage.jsx opens and asks the backend for that profile.
+  3. ProfileController returns the public details only.
+  4. The scanner taps "Notify contacts" and chooses whether to share a location.
+  5. EmergencyController receives the alert.
+  6. EmergencyService checks the limit and saves the alert.
+  7. EmailTemplates writes the email, and EmailService sends it through Brevo.
+  8. The owner later sees the alert under "Recent alerts".
+
+Just opening the page doesn't send anything.
+
+--------------------------------------------------------------------------------
+8.2 Creating a profile
+--------------------------------------------------------------------------------
+
+  1. RegistrationForm.jsx collects the details.
+  2. ContactOtp.jsx asks OtpController for codes, and OtpService checks them.
+  3. ProfileController checks everything again. The website's own checks could be
+     skipped by someone technical, so the backend never relies on them.
+  4. ProfileService saves the profile, contacts and photo, with a random code.
+  5. SessionService signs the owner in, and the payment page opens.
+
+--------------------------------------------------------------------------------
+8.3 Unlocking the sticker
+--------------------------------------------------------------------------------
+
+  1. PaymentPage.jsx asks PaymentController to start an order.
+  2. RazorpayService creates it, and Razorpay's payment window opens.
+  3. After payment, RazorpayService checks the signature.
+  4. The profile is marked as unlocked, and QRController will now create the QR.
+
+--------------------------------------------------------------------------------
+8.4 Signing in
+--------------------------------------------------------------------------------
+
+  1. LoginPage.jsx sends the email and password to AuthController.
+  2. LoginAttemptService checks that the email isn't blocked.
+  3. PasswordUtil compares the scrambled passwords.
+  4. SessionService gives the browser its sign-in cookie.
+  5. From then on, OwnerOnlyInterceptor checks that cookie on private requests.
+
+--------------------------------------------------------------------------------
+8.5 Getting a new QR
+--------------------------------------------------------------------------------
+
+  1. ProfilePage.jsx asks the owner to confirm.
+  2. ProfileService replaces the random code.
+  3. Old stickers stop working at once, because the old code no longer exists.
+
+
+================================================================================
+9. SETTINGS FILES
+================================================================================
+
+Location: src\main\resources\
+
+application.properties        The main settings: port, database, file size and codes.
+application.yml               An older copy of many of the same settings. If the two
+                              disagree, application.properties wins.
+application-local.properties  Your own settings for this computer. Currently empty.
+application-dev.properties    Extra detail in the logs, for development.
+application-prod.properties   Stricter settings for a live site.
+logback-spring.xml            Controls the logs. It can send them to Loki on this
+                              computer, for Grafana. That is off by default.
+
+Keys are never written in these files. A line such as ${BREVO_API_KEY:} means "use the
+value from Windows, or leave it empty".
+
+
+================================================================================
+10. TESTS
+================================================================================
+
+Location: src\test\java\com\emergencyqr\
+
+ProfileSecurityTest           13 tests. Owners can only reach their own data, and
+                              limits, contacts, new QR, deletion and password reset
+                              all work.
+LokiLoggingTest               1 test. Logs reach Loki without any personal details.
+service\EmailTemplatesTest    4 tests of the emails.
+
+They use made-up people and a temporary database, never your real data. The website
+has no automatic tests.
+
+
+================================================================================
+11. HOW PRIVATE DATA IS PROTECTED
+================================================================================
+
+  - The QR holds a random code, not a name or profile ID.
+  - Scanners never see contacts, the sign-in email or the date of birth.
+  - Owners can only open their own profile.
+  - Email addresses are verified with a code before they are used.
+  - Wrong passwords, codes and repeated alerts are all limited.
+  - Deleting an account needs the password and removes everything ScanSOS holds.
+    Razorpay keeps its own payment record.
+  - Our own log messages leave out names, contact details and locations.
+
+Anyone with the QR link CAN see the name, photo, city, blood group and medical notes.
+That is the purpose of the sticker, and owners should know it.
+
+
+================================================================================
+12. KNOWN GAPS AND UNUSED CODE
+================================================================================
+
+To fix before real people rely on it:
+
+  - Phone contacts are not alerted. Only emails are sent.
+  - Phone codes are always 0000, so phone numbers aren't truly verified.
+  - Alerts are saved as "SENT" even if an email fails. The failure is only logged.
+  - Codes, sign-in blocks and alert limits are kept in memory unless
+    SPRING_DATA_REDIS_URL points at a Redis database (Upstash has a free tier).
+    Without it, restarting the backend clears them.
+
+Safe to remove one day:
+
+  - Twilio, SendGrid and AWS S3: in pom.xml and the settings, but not used
+  - axios and @mediapipe/tasks-vision: in package.json, but not used by any page
+  - CreateProfileRequest, ConsentLog, QRScanLog and faceCheck.js
+  - app.qr.size and app.rate-limit in the settings: changing them does nothing
+  - index.html points to a tab icon, vite.svg, that doesn't exist
+
+
+================================================================================
+13. "I WANT TO CHANGE..." - WHERE TO LOOK
+================================================================================
+
+  Wording on the home page           LandingPage.jsx
+  Colours and buttons                index.css
+  The wording or look of emails      EmailTemplates.java
+  The sticker design                 utils\sticker.js
+  The Rs 99 price                    PaymentController.java, plus the wording in
+                                     ProfilePage, RegistrationForm and TagInvite
+  How many alerts are allowed        EmergencyService.java
+  How long a sign-in lasts           SessionService.java
+  How long a code lasts              application.properties
+  What scanners can see              ProfileController.java (toProfileResponse) and
+                                     PublicProfilePage.jsx
+  The number of contacts             EditContacts.jsx, RegistrationForm.jsx and
+                                     ProfileController.java
+  Add a page                         Create it in components\, then add it to App.jsx
+
+After changing Java code, restart the backend. Website changes appear by themselves.
+
+
+================================================================================
+14. WORDS USED IN THIS PROJECT
+================================================================================
+
+API            The list of requests the backend understands
+Backend        The part that runs behind the scenes
+Class          A Java file that does one job
+Component      A reusable piece of a web page
+Cookie         A small piece of data a website keeps in your browser
+Frontend       The part people see: the website
+Hash           A scrambled value that can't be turned back into the original
+Library        Code written by others that the project uses
+localhost      "This computer". Other devices can't open it.
+Maven          The tool that builds and runs the Java code
+OTP            One-time password: the 4-digit codes
+Port           A numbered door on the computer: 3000 for the website, 8080 for the
+               backend
+Public code    The random code in the QR link. The code itself calls it a "slug".
+Session        One signed-in browser
+Vite           The tool that builds and runs the website

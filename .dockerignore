@@ -1,0 +1,8 @@
+.git
+target
+frontend/node_modules
+frontend/dist
+uploads
+.tools
+*.log
+application-local.properties

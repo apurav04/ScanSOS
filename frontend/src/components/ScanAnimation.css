@@ -1,0 +1,265 @@
+.scan-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  --sa-cycle: 12s;
+  --sa-car-scale: 1;
+  --sa-phone-from: 380px, 320px;
+  --sa-phone-to: 140px, 90px;
+  --sa-road: #f3f6fa;
+  --sa-block: #e2e8f0;
+  --sa-park: #d9e9dc;
+  --sa-water: #cddff1;
+  --sa-artery: #ffffff;
+  --sa-closeup: #eef2f7;
+  --sa-body: #0f2747;
+  --sa-bumper: #0a1b33;
+  --sa-glass: #b9cbe2;
+  --sa-screen: #f7f9fc;
+  --sa-card: #ffffff;
+  --sa-ink: #0f1b2d;
+  --sa-muted: #4a5a70;
+  --sa-chip: #ffffff;
+}
+
+[data-theme="dark"] .scan-bg {
+  --sa-road: #0d1726;
+  --sa-block: #15233a;
+  --sa-park: #14301f;
+  --sa-water: #10294a;
+  --sa-artery: #1e3050;
+  --sa-closeup: #0e1929;
+  --sa-body: #2d5a96;
+  --sa-bumper: #1d3a63;
+  --sa-glass: #5c7799;
+  --sa-screen: #111d2e;
+  --sa-card: #172639;
+  --sa-ink: #e8edf4;
+  --sa-muted: #9aabc2;
+  --sa-chip: #172639;
+}
+
+.scan-bg svg {
+  width: 100%;
+  height: 100%;
+  filter: blur(2.5px);
+  transform: scale(1.03);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.scan-bg--portrait {
+  --sa-car-scale: 0.76;
+  --sa-phone-from: 120px, 520px;
+  --sa-phone-to: 40px, 260px;
+}
+
+.scan-bg--portrait .sa-car {
+  transform: scale(var(--sa-car-scale));
+}
+
+.scan-bg-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--page-bg) 45%, transparent);
+}
+
+/* ===== Static styling (also the reduced-motion end state) ===== */
+.sa-road { fill: var(--sa-road); }
+.sa-block { fill: var(--sa-block); }
+.sa-park { fill: var(--sa-park); }
+.sa-water { fill: none; stroke: var(--sa-water); stroke-width: 54; stroke-linecap: round; }
+.sa-artery { fill: none; stroke: var(--sa-artery); stroke-width: 18; }
+.sa-artery--minor { stroke-width: 10; }
+.sa-radius { fill: rgba(29, 79, 145, 0.08); stroke: rgba(29, 79, 145, 0.35); stroke-width: 2; stroke-dasharray: 6 8; }
+.sa-closeup-bg { fill: var(--sa-closeup); opacity: 0; }
+
+.sa-shadow { fill: rgba(15, 27, 45, 0.18); }
+.sa-car-body { fill: var(--sa-body); }
+.sa-car-glass { fill: var(--sa-glass); }
+.sa-car-bumper { fill: var(--sa-bumper); }
+.sa-car-light { fill: #d94040; }
+.sa-tire { fill: #10151d; }
+.sa-plate { fill: #f3f6fa; }
+.sa-plate-text { fill: #0f1b2d; font-size: 16px; font-weight: 700; letter-spacing: 0.2em; font-family: 'IBM Plex Mono', monospace; }
+.sa-sticker { fill: #ffffff; stroke: #f2a900; stroke-width: 4; }
+.sa-sticker-band { fill: #f2a900; }
+.sa-sticker-label { fill: #1a1300; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; }
+.sa-qr-ink { fill: #0f1b2d; }
+.sa-qr-paper { fill: #ffffff; }
+.sa-car { opacity: 0; }
+
+.sa-beam { fill: rgba(242, 169, 0, 0.22); opacity: 0; }
+
+.sa-phone { opacity: 0; }
+.sa-phone-frame { fill: #10151d; }
+.sa-phone-screen { fill: var(--sa-screen); }
+.sa-phone-notch { fill: #10151d; }
+.sa-phone-title { fill: var(--sa-ink); font-size: 15px; font-weight: 600; }
+.sa-viewfinder path { fill: none; stroke: #f2a900; stroke-width: 4; stroke-linecap: round; }
+.sa-scanline { fill: #f2a900; opacity: 0; }
+.sa-success { opacity: 0; }
+.sa-success-bg { fill: var(--sa-screen); }
+.sa-success-badge { fill: #1e7d45; }
+.sa-success-check { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.sa-success-title { fill: var(--sa-ink); font-size: 18px; font-weight: 700; }
+.sa-success-text { fill: var(--sa-muted); font-size: 13px; }
+.sa-success-btn { fill: #1d4f91; }
+.sa-success-btn-text { fill: #ffffff; font-size: 13px; font-weight: 600; }
+
+.sa-pin-shadow { fill: rgba(15, 27, 45, 0.25); }
+.sa-pin-body { fill: #d94040; stroke: #ffffff; stroke-width: 3; }
+.sa-pin-dot { fill: #ffffff; }
+.sa-ring { fill: none; stroke: #d94040; stroke-width: 3; opacity: 0; }
+
+.sa-chip { fill: var(--sa-chip); stroke: rgba(15, 27, 45, 0.12); }
+.sa-chip-text { fill: var(--sa-ink); font-size: 12.5px; font-weight: 600; }
+
+.sa-link { fill: none; stroke: #1d4f91; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; }
+[data-theme="dark"] .sa-link { stroke: #7aa6e2; }
+
+.sa-contact-halo { fill: rgba(29, 79, 145, 0.14); }
+.sa-contact-avatar { fill: var(--sa-card); stroke: #1d4f91; stroke-width: 3; }
+.sa-contact-person { fill: #1d4f91; }
+.sa-bell-bg { fill: #f2a900; stroke: var(--sa-card); stroke-width: 3; }
+.sa-bell path,
+.sa-card-bell path { fill: none; stroke: #1a1300; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.sa-card { fill: var(--sa-card); stroke: rgba(15, 27, 45, 0.1); filter: drop-shadow(0 10px 22px rgba(15, 27, 45, 0.18)); }
+.sa-card-icon { fill: #f2a900; }
+.sa-card-title { fill: var(--sa-ink); font-size: 18px; font-weight: 700; }
+.sa-card-text { fill: var(--sa-muted); font-size: 13.5px; }
+
+/* Transform origins (SVG user space) */
+.sa-map,
+.sa-car { transform-box: view-box; transform-origin: 720px 450px; }
+.sa-phone,
+.sa-contact,
+.sa-alert-card,
+.sa-bell { transform-box: fill-box; transform-origin: center; }
+.sa-pin { transform-box: view-box; transform-origin: 720px 450px; }
+.sa-ring { transform-box: fill-box; transform-origin: center; }
+
+/* ===== Motion ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .sa-scene { animation: sa-scene var(--sa-cycle) linear infinite; }
+  .sa-map { animation: sa-map var(--sa-cycle) ease-in-out infinite; }
+  .sa-closeup-bg { animation: sa-closeup var(--sa-cycle) linear infinite; }
+  .sa-car { animation: sa-car var(--sa-cycle) ease-in-out infinite; }
+  .sa-phone { animation: sa-phone var(--sa-cycle) ease-in-out infinite; }
+  .sa-beam { animation: sa-beam var(--sa-cycle) linear infinite; }
+  .sa-scanline { animation: sa-scanline var(--sa-cycle) ease-in-out infinite; }
+  .sa-success { animation: sa-success var(--sa-cycle) linear infinite; }
+  .sa-pin { animation: sa-pin var(--sa-cycle) ease-out infinite; }
+  .sa-ring { animation: sa-ring 2s ease-out infinite; }
+  .sa-ring--late { animation-delay: 1s; }
+  .sa-coord { animation: sa-coord var(--sa-cycle) linear infinite; }
+  .sa-link { animation: sa-link var(--sa-cycle) ease-out infinite; }
+  .sa-contact--1 { animation: sa-contact-1 var(--sa-cycle) ease-out infinite; }
+  .sa-contact--2 { animation: sa-contact-2 var(--sa-cycle) ease-out infinite; }
+  .sa-contact--3 { animation: sa-contact-3 var(--sa-cycle) ease-out infinite; }
+  .sa-bell { animation: sa-bell 1.2s ease-in-out infinite; }
+  .sa-alert-card { animation: sa-alert-card var(--sa-cycle) ease-out infinite; }
+}
+
+@keyframes sa-scene {
+  0% { opacity: 0; }
+  4%, 93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes sa-map {
+  0%, 42% { transform: scale(3.4); }
+  64%, 100% { transform: scale(1); }
+}
+
+@keyframes sa-closeup {
+  0%, 37% { opacity: 0.92; }
+  47%, 100% { opacity: 0; }
+}
+
+@keyframes sa-car {
+  0%, 37% { opacity: 1; transform: scale(var(--sa-car-scale)); }
+  46%, 100% { opacity: 0; transform: scale(calc(var(--sa-car-scale) * 0.82)); }
+}
+
+@keyframes sa-phone {
+  0% { opacity: 0; transform: translate(var(--sa-phone-from)) rotate(18deg); }
+  4% { opacity: 1; }
+  12%, 37% { opacity: 1; transform: translate(0, 0) rotate(-6deg); }
+  44%, 100% { opacity: 0; transform: translate(var(--sa-phone-to)) rotate(-6deg) scale(0.8); }
+}
+
+@keyframes sa-beam {
+  0%, 12% { opacity: 0; }
+  14%, 23% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+@keyframes sa-scanline {
+  0%, 12% { opacity: 0; transform: translateY(0); }
+  13% { opacity: 1; transform: translateY(0); }
+  18% { opacity: 1; transform: translateY(150px); }
+  23% { opacity: 1; transform: translateY(0); }
+  24%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+@keyframes sa-success {
+  0%, 24% { opacity: 0; }
+  26%, 100% { opacity: 1; }
+}
+
+@keyframes sa-pin {
+  0%, 40% { opacity: 0; transform: translateY(-140px); }
+  45% { opacity: 1; transform: translateY(0); }
+  47% { transform: translateY(-14px); }
+  49%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sa-ring {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(3.6); }
+}
+
+@keyframes sa-coord {
+  0%, 46% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes sa-link {
+  0%, 62% { stroke-dashoffset: 1; opacity: 0; }
+  63% { opacity: 1; }
+  72%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes sa-contact-1 {
+  0%, 69% { opacity: 0; transform: scale(0); }
+  72% { opacity: 1; transform: scale(1.15); }
+  74%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sa-contact-2 {
+  0%, 72% { opacity: 0; transform: scale(0); }
+  75% { opacity: 1; transform: scale(1.15); }
+  77%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sa-contact-3 {
+  0%, 75% { opacity: 0; transform: scale(0); }
+  78% { opacity: 1; transform: scale(1.15); }
+  80%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sa-bell {
+  0%, 60%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-14deg); }
+  80% { transform: rotate(12deg); }
+  90% { transform: rotate(-6deg); }
+}
+
+@keyframes sa-alert-card {
+  0%, 79% { opacity: 0; transform: translateY(-36px); }
+  83%, 100% { opacity: 1; transform: translateY(0); }
+}

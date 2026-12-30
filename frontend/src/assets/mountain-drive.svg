@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 640" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0d2546"/>
+      <stop offset=".36" stop-color="#2c5778"/>
+      <stop offset=".64" stop-color="#7799a4"/>
+      <stop offset=".83" stop-color="#ffc77c"/>
+      <stop offset="1" stop-color="#ffab54"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff1b4"/>
+      <stop offset="1" stop-color="#ffb12e"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#7f8990"/>
+      <stop offset=".4" stop-color="#364b60"/>
+      <stop offset="1" stop-color="#1a2e47"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-9 32 5-3-11 27 8-4-14 30 18-5v15h6V77l18 5L7 52l8 4L4 29l5 3z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 20) scale(.83)"/>
+      <use href="#pine" transform="translate(22 0) scale(1.1)"/>
+      <use href="#pine" transform="translate(40 28) scale(.76)"/>
+      <use href="#pine" transform="translate(56 13) scale(.97)"/>
+      <use href="#pine" transform="translate(74 38) scale(.66)"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h560v365H0z"/>
+  <circle cx="367" cy="243" r="82" fill="url(#sun)"/>
+  <g fill="#ffdda8" opacity=".65">
+    <path d="M0 203h76l30-5h42l20 4 69 3H0zM397 225l50-4 17-5h52l13 4 31 1v4z"/>
+    <path d="M205 247l41-2 16-4h44l14 3 42 3zM95 155l43-3 20 3z"/>
+  </g>
+  <path d="M244 174q8-1 13 5 3-9 13-12m-49 21q6 0 9 4 2-6 9-8m48-36q5 0 8 4 2-6 9-8" stroke="#173954" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Layers of ridgeline in the evening light. -->
+  <path fill="#b18268" d="M0 294l106-49 82 36 78-17 26 6 49-20 48 19 26-5 65-30 80 13v138H0z"/>
+  <path fill="#68788a" d="M0 228l49 20 69-43 24 14 22 1 77 57 32-10 46 32 45-17 25 6 66-37 15 3 49-44 41-12v184H0z"/>
+  <path fill="#f4c28b" d="M118 205l24 14 22 1 77 57-59-29-25-19-21 2-6-10-23 9zm401 5-9 25-40 19z"/>
+  <path fill="#395e76" d="M0 252l60 22 51-15 34 6 33 21 53 13 38-6 63 22 55-13 55-27 28 1 90-36v149H0z"/>
+  <path fill="#26516a" d="M0 263l84 33 79 9 58 18 53 4 42 12 67-15 69-29 108-16v114H0z"/>
+  <path fill="#f7b65a" d="M184 343h257l-67 19H220z"/>
+  <path fill="#ffdb93" d="M283 348h96l-28 2h-56z"/>
+  <g fill="#183f53">
+    <use href="#grove" transform="translate(0 245) scale(1.2)"/>
+    <use href="#grove" transform="translate(90 280) scale(.8)"/>
+    <use href="#grove" transform="translate(159 306) scale(.55)"/>
+    <use href="#grove" transform="translate(205 323) scale(.35)"/>
+    <use href="#grove" transform="translate(560 253) scale(-1.25 1.25)"/>
+    <use href="#grove" transform="translate(462 290) scale(-.78 .78)"/>
+    <use href="#grove" transform="translate(401 313) scale(-.52 .52)"/>
+    <path d="M0 313l210 29 74 12 276-4v290H0z"/>
+  </g>
+  <g fill="#0d2a3f">
+    <use href="#grove" transform="translate(4 209) scale(2.2)"/>
+    <use href="#grove" transform="translate(560 248) scale(-1.84 1.84)"/>
+    <path d="M0 360l214 21 159 7 187-31v283H0z"/>
+  </g>
+
+  <!-- The road doubles back around the lake. -->
+  <path fill="url(#road)" d="M310 352c94 8-120 12-120 38S125 489-146 640h864C645 470 272 406 272 388s175-28 50-36z"/>
+  <path fill="#ece6cf" d="M300 366c-46 7-99 13-99 24 0 36-101 143-297 250h-24c199-112 318-213 318-250 0-12 58-19 102-24zm30-1c-114 31-67 22 40 60 144 51 267 125 325 215h-25c-56-90-172-159-305-212-119-47-143-38-35-63z"/>
+  <path fill="#ffc453" d="M236 393l5 1 14 10-7-1zm31 20 9 2 20 12-10-2zm56 32 13 4 43 25-16-5zm85 55 22 8 84 59-30-9zm146 107 34 13 25 20h-37z"/>
+  <path d="M0 420l163-30m249 15 148 22" stroke="#c78a4c" stroke-width="5"/>
+  <path d="M0 425l163-33m249 16 148 25M26 416v42m62-53v27m40-35v18m27-22v13m378 19v40m-67-51v24m-35-29v14" stroke="#0a1d32" stroke-width="6"/>
+  <path d="M19 417l13-2m489 10 17 2" stroke="#ffbf49" stroke-width="5"/>
+
+  <!-- Rear view, with a small decal on the back window. -->
+  <g transform="translate(143 384)">
+    <ellipse cx="78" cy="126" rx="112" ry="10" fill="#0c1d32" opacity=".72"/>
+    <g fill="#0b192a">
+      <rect x="7" y="92" width="24" height="37" rx="6"/>
+      <rect x="125" y="92" width="24" height="37" rx="6"/>
+      <path d="M6 49h144l-4 66H10z"/>
+      <path d="M0 60l-13-5v-8l5-3H3l7 14zm156 0 13-5v-8l-5-3h-11l-7 14z"/>
+    </g>
+    <path d="M26 13V5h104v8M41 5v9m74-9v9" stroke="#142236" stroke-width="5"/>
+    <path fill="#f8e8c6" d="M2 101V66l9-17 8-28q2-10 15-10h88q13 0 15 10l8 28 9 17v35l-16 7H18z"/>
+    <path fill="#b1bfc0" d="M2 67h152v34l-16 7H18l-16-7z"/>
+    <path fill="#122941" d="M18 54l8-30q1-5 8-5h88q7 0 8 5l8 30z"/>
+    <path fill="#35526a" d="M26 49l7-25h81L72 49z"/>
+    <path d="M62 16h32" stroke="#f15939" stroke-width="3"/>
+    <path fill="#122941" d="M0 62h156v16H0zM0 99l34 4h88l34-4v14l-15 6H15l-15-6z"/>
+    <path d="M3 68h26l6 5m118-5h-26l-6 5" stroke="#ff4c32" stroke-width="7"/>
+    <path d="M3 66h22m128 0h-22" stroke="#ffbd6e" stroke-width="2"/>
+    <rect x="56" y="83" width="44" height="12" rx="2" fill="#fff3cc"/>
+    <path d="M39 113h78" stroke="#738797" stroke-width="5"/>
+    <rect x="103" y="28" width="20" height="22" rx="2" fill="white" stroke="#ffb625" stroke-width="2"/>
+    <path fill="#102945" d="M106 32h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h3v3h-3zm3 3h3v3h-3z"/>
+  </g>
+</svg>
