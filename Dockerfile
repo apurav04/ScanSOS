@@ -1,5 +1,6 @@
 # Stage 1: build the website
 FROM node:20-alpine AS frontend
+ENV NODE_OPTIONS="--max-old-space-size=512"
 WORKDIR /frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -13,6 +14,7 @@ COPY pom.xml ./
 RUN mvn -q dependency:go-offline
 COPY src ./src
 COPY --from=frontend /frontend/dist ./src/main/resources/static
+ENV MAVEN_OPTS="-Xmx768m"
 RUN mvn -q -DskipTests package
 
 # Stage 3: run it — one process serves both the API and the website

@@ -20,6 +20,19 @@ if ! command -v docker >/dev/null 2>&1; then
     echo "NOTE: log out and back in (or run 'newgrp docker') before the next step if docker says permission denied."
 fi
 
+echo "==> Checking memory (adding swap if under 3GB)"
+MEM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+if [ "$MEM_KB" -lt 3000000 ]; then
+    if ! swapon --show | grep -q .; then
+        echo "==> Creating 4GB swap file"
+        sudo fallocate -l 4G /swapfile
+        sudo chmod 600 /swapfile
+        sudo mkswap /swapfile
+        sudo swapon /swapfile
+        echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+    fi
+fi
+
 echo "==> Setting up deploy/.env"
 if [ ! -f deploy/.env ]; then
     cp deploy/.env.example deploy/.env
