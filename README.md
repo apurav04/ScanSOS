@@ -36,7 +36,44 @@ This is a learning and demo project. It does not contact emergency services; in 
 - **Backend:** Java 17, Spring Boot 3.2, Spring Data JPA, ZXing for QR codes
 - **Frontend:** React 18, Vite 5
 - **Database:** PostgreSQL (Neon), or a local H2 file when no database is configured
+- **Cache/limits:** Upstash Redis for OTPs, login blocks and alert limits, with an in-memory fallback
+- **Security:** BCrypt password hashing (with automatic upgrade of older SHA-256 hashes)
 - **Services:** Brevo for email, Razorpay for payments
+
+## Live demo
+
+The app is deployed on Render's free tier at **https://scansos-oqqe.onrender.com** — one Docker
+container serves both the website and the API. Free instances sleep after ~15 minutes idle, so the
+first visit after a quiet period can take up to a minute to wake up.
+
+## Deployment
+
+### Render (current)
+
+The `Dockerfile` builds the React site, packages it inside the Spring Boot jar and runs one
+container. Render builds it automatically on every push to `main`.
+
+Required environment variables on the Render service:
+
+| Name | Value |
+|---|---|
+| `SCANSOS_DATABASE_URL` | Neon `postgresql://...` URL |
+| `SPRING_DATA_REDIS_URL` | Upstash `rediss://...` URL |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | Sending email |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Test payments |
+| `APP_FRONTEND_URL` | `https://<your-service>.onrender.com` |
+| `JAVA_TOOL_OPTIONS` | `-Xmx384m` (Render free has only 512 MB RAM) |
+
+### Oracle Cloud VM (planned)
+
+`deploy/` contains a Docker Compose setup with Caddy for automatic HTTPS, for an always-on Ubuntu VM:
+
+```bash
+git clone <repo-url> && cd ScanSOS
+bash deploy/setup.sh   # installs Docker, asks for domain + keys, builds and starts
+```
+
+See `deploy/.env.example` for the variables it asks for and `deploy/Caddyfile` for the HTTPS setup.
 
 ## Run it on Windows
 
@@ -103,6 +140,8 @@ src/main/java/com/emergencyqr/   Backend: controllers, services, database code
 src/test/                        Backend tests
 frontend/src/components/         Website pages and parts
 frontend/public/films/           The two demo films
+Dockerfile                       Multi-stage image: React build + Spring Boot jar in one container
+deploy/                          Oracle VM setup: docker-compose, Caddy HTTPS, setup script
 start-scansos.ps1                Start on this computer
 start-scansos-phone.ps1          Start with a temporary link for phones
 prepare.ps1                      Used by both start scripts to find Java and Node.js
